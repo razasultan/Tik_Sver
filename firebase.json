@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "my-web-app",
+          "region": "us-central1"
+        }
+      }
+    ]
+  }
+}

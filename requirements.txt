@@ -1,6 +1,4 @@
-# Dev environment
-pip
-autopep8
-
-# App
-flask
+Flask==2.2.2
+gunicorn==20.1.0
+yt-dlp==2023.12.30
+Werkzeug==2.2.2

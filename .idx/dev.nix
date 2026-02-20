@@ -4,7 +4,7 @@
   # Which nixpkgs channel to use.
   channel = "stable-24.05"; # or "unstable"
   # Use https://search.nixos.org/packages to find packages
-  packages = [ pkgs.python312, pkgs.yt-dlp, pkgs.ffmpeg ];
+  packages = [ pkgs.python312 pkgs.yt-dlp pkgs.ffmpeg ];
   idx = {
     # Search for the extensions you want on https://open-vsx.org/ and use "publisher.id"
     extensions = [ "ms-python.python" ];
