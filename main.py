@@ -44,7 +44,7 @@ def download():
 
     print(f"Parsed JSON Data: {data}")
     url = data.get('url')
-    quality = data.get('quality', 'sd')
+    quality = data.get('quality', '720p')
 
     if not url:
         print("!!! Error: URL is missing from JSON.")
@@ -53,8 +53,10 @@ def download():
     try:
         if quality == 'hd':
             format_string = 'bestvideo[height>=1080][ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best'
-        else:
-            format_string = 'bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best'
+        elif quality == '720p':
+            format_string = 'bestvideo[height=720][ext=mp4]+bestaudio[ext=m4a]/best[height=720][ext=mp4]/best'
+        else: # sd
+            format_string = 'bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480][ext=mp4]/best'
 
         ydl_opts = {
             'format': format_string,
