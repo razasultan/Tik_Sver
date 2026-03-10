@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Instagram Downloader{% endblock %}
+{% block content %}
+
+    <div class="w-full max-w-2xl mx-auto p-4">
+        <!-- Title Section -->
+        <div class="text-center my-8">
+            <h1 class="text-4xl font-bold mb-2">Instagram Video Downloader</h1>
+            <p class="text-lg text-gray-400">Download any Instagram video without a watermark.</p>
+        </div>
+
+        <!-- Ad Placeholder Top -->
+        <div class="my-6">
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-2061403596749072"
+                 data-ad-slot="YOUR_AD_SLOT_ID_1" 
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+        </div>
+
+        <!-- Downloader Form -->
+        <main class="bg-gray-800 p-6 rounded-lg shadow-lg">
+            <form id="download-form">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="relative flex-grow">
+                        <i data-lucide="link" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="instagram-url" placeholder="Paste Instagram URL here" class="w-full bg-gray-700 text-white placeholder-gray-400 border border-gray-600 rounded-md py-3 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow">
+                    </div>
+                    <button type="submit" id="download-button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-lucide="download"></i>
+                        <span>Download</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Progress & Status -->
+            <div id="status-container" class="mt-4 text-center hidden">
+                <p id="status-message" class="text-gray-300 mb-2"></p>
+                <div class="w-full bg-gray-700 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="error-message" class="mt-4 text-center text-red-400 font-medium hidden"></div>
+
+            <!-- Video Result -->
+            <div id="video-container" class="mt-6 hidden"></div>
+        </main>
+
+        <!-- How-to Guide -->
+        <section class="mt-10 bg-gray-800/50 p-6 rounded-lg">
+            <h2 class="text-2xl font-semibold mb-4 text-center flex items-center justify-center gap-2"><i data-lucide="help-circle"></i> How to Download</h2>
+            <ol class="list-decimal list-inside space-y-2 text-gray-300 mx-auto max-w-md">
+                <li>Open the Instagram app or website.</li>
+                <li>Find the video you want to download.</li>
+                <li>Tap the 'Share' button (arrow icon).</li>
+                <li>Select 'Copy Link'.</li>
+                <li>Paste the link in the box above and click 'Download'.</li>
+            </ol>
+        </section>
+
+        <!-- Ad Placeholder Bottom -->
+        <div class="my-6">
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-2061403596749072"
+                 data-ad-slot="YOUR_AD_SLOT_ID_2" 
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+        </div>
+
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const downloadForm = document.getElementById('download-form');
+        const downloadButton = document.getElementById('download-button');
+        const urlInput = document.getElementById('instagram-url');
+
+        const statusContainer = document.getElementById('status-container');
+        const statusMessage = document.getElementById('status-message');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const errorMessage = document.getElementById('error-message');
+        const videoContainer = document.getElementById('video-container');
+
+        downloadForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            downloadButton.disabled = true;
+            errorMessage.classList.add('hidden');
+            videoContainer.classList.add('hidden');
+            videoContainer.innerHTML = '';
+            
+            const url = urlInput.value;
+            startDownload(url);
+        });
+
+        async function startDownload(url) {
+            statusContainer.classList.remove('hidden');
+
+            try {
+                let progress = 0;
+                progressBar.style.width = '0%';
+                statusMessage.textContent = 'Connecting to server...';
+
+                const progressInterval = setInterval(() => {
+                    progress += 5;
+                    progressBar.style.width = `${progress}%`;
+                    if (progress >= 95) clearInterval(progressInterval);
+                }, 100);
+
+                statusMessage.textContent = 'Sending request...';
+                const response = await fetch('{{ url_for("instagram_bp.download") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                statusMessage.textContent = 'Processing video...';
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Something went wrong on the server');
+                }
+                
+                const data = await response.json();
+                
+                clearInterval(progressInterval);
+                progressBar.style.width = '100%';
+                statusMessage.textContent = 'Download ready!';
+
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    displayVideo(data.stream_url, data.download_url);
+                }
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                setTimeout(() => {
+                    statusContainer.classList.add('hidden');
+                }, 2000);
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+            statusContainer.classList.add('hidden');
+            downloadButton.disabled = false; 
+        }
+
+        function displayVideo(streamUrl, downloadUrl) {
+            downloadForm.classList.add('hidden');
+            statusContainer.classList.add('hidden');
+
+            videoContainer.classList.remove('hidden');
+            videoContainer.innerHTML = `
+                <video class="w-full rounded-lg shadow-md" controls>
+                    <source src="${streamUrl}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <a href="${downloadUrl}" download="instagram_video.mp4" class="mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-md flex items-center justify-center gap-2 transition-colors w-full">
+                    <i data-lucide="download-cloud"></i>
+                    <span>Download Now</span>
+                </a>
+                <button id="download-another-button" class="mt-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md flex items-center justify-center gap-2 transition-colors w-full">
+                    <i data-lucide="rotate-cw"></i>
+                    <span>Download Another Video</span>
+                </button>
+            `;
+            lucide.createIcons();
+
+            urlInput.value = '';
+
+            const downloadAnotherButton = document.getElementById('download-another-button');
+            downloadAnotherButton.addEventListener('click', () => {
+                videoContainer.classList.add('hidden');
+                videoContainer.innerHTML = '';
+                downloadForm.classList.remove('hidden');
+                downloadButton.disabled = false;
+                errorMessage.classList.add('hidden');
+            });
+        }
+
+        lucide.createIcons();
+    });
+    </script>
+{% endblock %}

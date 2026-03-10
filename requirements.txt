@@ -1,4 +1,4 @@
-Flask==2.2.2
-gunicorn==20.1.0
-yt-dlp==2023.12.30
-Werkzeug==2.2.2
+Flask==3.0.0
+gunicorn==22.0.0
+yt-dlp==2024.04.09
+Werkzeug==3.0.2

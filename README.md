@@ -1,19 +1,24 @@
-# Flask Web App Starter
+# TikSver - The Ultimate Social Media Downloader
 
-A Flask starter template as per [these docs](https://flask.palletsprojects.com/en/3.0.x/quickstart/#a-minimal-application).
-
-## Getting Started
-
-Previews should run automatically when starting a workspace.
+TikSver is a web application that allows users to download videos from TikTok, Instagram, and X (formerly Twitter) without watermarks. It is built with Python and the Flask micro-framework, and it provides a simple, user-friendly interface for downloading videos at various quality levels.
 
 ## Project Overview
 
-This project is a web application that allows users to download TikTok videos without a watermark. It is built with Python and the Flask micro-framework. The application provides a simple user interface where users can paste a TikTok URL, select a video quality, and download the video.
+This project is a web application that allows users to download videos from TikTok, Instagram, and X (formerly Twitter). It is built with Python and the Flask micro-framework. The application provides a simple user interface where users can paste a video URL, select a video quality, and download the video.
+
+### Features
+
+- **TikTok Downloader**: Download TikTok videos without watermarks.
+- **Instagram Downloader**: Download Instagram videos.
+- **X (Twitter) Downloader**: Download videos from X (formerly Twitter).
+- **Multiple Quality Options**: Choose from SD, Standard, and HD quality for your downloads (HD for TikTok only at the moment).
+- **Simple UI**: A clean and intuitive user interface makes it easy to download videos.
+- **Responsive Design**: The application is designed to work on both desktop and mobile devices.
 
 ### Project Flow
 
-1.  **User Interface**: The user is presented with a simple web page where they can paste a TikTok URL and select the desired video quality (SD, Standard, or HD).
-2.  **Download Request**: When the user clicks the "Download" button, the frontend sends a POST request to the `/download` endpoint on the backend.
+1.  **User Interface**: The user selects the social media platform and is presented with a simple web page where they can paste a video URL.
+2.  **Download Request**: When the user clicks the "Download" button, the frontend sends a POST request to the appropriate endpoint on the backend (e.g., `/tiktok/download`).
 3.  **Video Processing**: The backend receives the request and uses the `yt-dlp` library to download the video from the provided URL. The video is saved to the `static/videos` directory.
 4.  **Response**: The backend returns a JSON response to the frontend with the stream and download URLs for the processed video.
 5.  **Video Display**: The frontend displays the video in a video player and provides a "Download Now" button.
@@ -31,22 +36,43 @@ This project is a web application that allows users to download TikTok videos wi
 |-- main.py
 |-- requirements.txt
 |-- static
+|   |-- style.css
 |   `-- videos
-`-- templates
-    `-- index.html
+|-- templates
+|   |-- base.html
+|   |-- index.html
+|   |-- instagram.html
+|   |-- tiktok.html
+|   `-- twitter.html
+`-- blueprints
+    |-- __init__.py
+    |-- instagram
+    |   |-- __init__.py
+    |   `-- routes.py
+    |-- tiktok
+    |   |-- __init__.py
+    |   `-- routes.py
+    `-- twitter
+        |-- __init__.py
+        `-- routes.py
 ```
 
 ### File Descriptions
 
-*   `main.py`: The core of the application, this file contains the Flask web server, including all the routes for handling video downloads, streaming, and serving files.
-*   `templates/index.html`: The main HTML file for the user interface. It includes the download form, quality selector, and video player.
-*   `static/`: This directory contains static assets, such as CSS, JavaScript, and images. The `videos` subdirectory is used to store the downloaded videos.
-*   `requirements.txt`: This file lists all the Python dependencies required for the project.
-*   `Dockerfile`: This file contains the instructions for building a Docker image of the application. This is used for deploying the application to Firebase Hosting.
-*   `devserver.sh`: A shell script for running the Flask development server.
-*   `firebase.json`: The configuration file for Firebase Hosting.
-*   `README.md`: This file, which contains the project documentation.
-*   `GEMINI.md`: This file contains the rules for the Gemini AI.
+-   `main.py`: The core of the application, this file initializes the Flask application and registers the Blueprints.
+-   `blueprints/`: This directory contains the Blueprints for the application. Each Blueprint corresponds to a different social media platform (TikTok, Instagram, or X).
+    -   `routes.py`: Each Blueprint has a `routes.py` file that contains the routes for that platform.
+-   `templates/`: This directory contains the HTML templates for the application.
+    -   `base.html`: The base template that all other templates extend.
+    -   `index.html`: The main landing page of the application.
+    -   `tiktok.html`, `instagram.html`, `twitter.html`: The templates for the TikTok, Instagram, and X downloaders, respectively.
+-   `static/`: This directory contains static assets, such as CSS, JavaScript, and images.
+-   `requirements.txt`: This file lists all the Python dependencies required for the project.
+-   `Dockerfile`: This file contains the instructions for building a Docker image of the application. This is used for deploying the application to Firebase Hosting.
+-   `devserver.sh`: A shell script for running the Flask development server.
+-   `firebase.json`: The configuration file for Firebase Hosting.
+-   `README.md`: This file, which contains the project documentation.
+-   `GEMINI.md`: This file contains the rules for the Gemini AI.
 
 ## Running the Project Locally
 
@@ -77,8 +103,8 @@ The application will be available at `http://127.0.0.1:8080`.
 This project is configured to be deployed to Firebase Hosting using a Docker container.
 
 1.  **Install Docker and the Firebase CLI**:
-    *   [Install Docker](https://docs.docker.com/get-docker/)
-    *   [Install the Firebase CLI](https://firebase.google.com/docs/cli#install_the_firebase_cli)
+    -   [Install Docker](https://docs.docker.com/get-docker/)
+    -   [Install the Firebase CLI](https://firebase.google.com/docs/cli#install_the_firebase_cli)
 2.  **Build the Docker image**:
     ```bash
     docker build -t your-image-name .
